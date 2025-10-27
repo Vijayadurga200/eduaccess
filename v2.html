@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduAccess - Learning Without Limits</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Open Sans', sans-serif;
+        }
+        
+        .accessibility-mode-visual {
+            filter: contrast(200%) brightness(130%);
+            font-size: 1.4em;
+        }
+        
+        .accessibility-mode-visual .text-sm { font-size: 1.2rem; }
+        .accessibility-mode-visual .text-base { font-size: 1.4rem; }
+        .accessibility-mode-visual .text-lg { font-size: 1.6rem; }
+        .accessibility-mode-visual .text-xl { font-size: 1.8rem; }
+        
+        .accessibility-mode-hearing {
+            border: 4px solid #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        .accessibility-mode-both {
+            filter: contrast(200%) brightness(130%);
+            font-size: 1.4em;
+            border: 4px solid #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        .voice-indicator {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .course-card {
+            transition: all 0.3s ease;
+        }
+        
+        .course-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .chatbot {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .video-container {
+            position: relative;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle-bar {
+            position: absolute;
+            bottom: 70px;
+            left: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            font-size: 20px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        
+        .sign-language-avatar {
+            position: absolute;
+            bottom: 100px;
+            right: 30px;
+            width: 180px;
+            height: 180px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            border: 4px solid #3b82f6;
+            animation: signLanguageGesture 3s infinite;
+        }
+        
+        @keyframes signLanguageGesture {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(10deg); }
+            75% { transform: rotate(-10deg); }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 400px;
+        }
+        
+        .accessibility-panel-open {
+            transform: translateX(0) !important;
+        }
+        
+        .feedback-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dasharray 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        
+        .floating-help {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-green-50 font-sans">
+    <!-- Sign Language Camera Feed -->
+    <div id="sign-language-camera" class="fixed top-20 left-4 z-40 bg-white rounded-xl shadow-2xl border-2 border-blue-100 transition-all duration-300 transform -translate-x-full">
+        <div class="p-4">
+            <div class="flex items-center justify-between mb-3">
+                <h4 class="text-sm font-bold text-gray-800">👋 Sign Language</h4>
+                <button onclick="toggleSignLanguageCamera()" class="text-gray-500 hover:text-gray-700 text-lg">✕</button>
+            </div>
+            <video id="camera-feed" class="w-48 h-36 bg-gray-900 rounded-lg" autoplay muted></video>
+            <div id="gesture-status" class="text-xs text-center mt-2 text-blue-600 font-medium">Ready to detect gestures</div>
+            <div id="detected-gesture" class="text-sm text-center mt-1 font-bold text-green-600"></div>
+        </div>
+    </div>
+
+    <!-- Sign Language Toggle Button -->
+    <div class="fixed top-20 left-4 z-50">
+        <button onclick="toggleSignLanguageCamera()" id="sign-language-toggle" class="bg-purple-600 text-white p-3 rounded-full shadow-xl hover:bg-purple-700 transition-all transform hover:scale-110" title="Toggle Sign Language Recognition">
+            <span class="text-xl">👋</span>
+        </button>
+    </div>
+
+    <!-- Voice Input Modal -->
+    <div id="voice-input-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl max-w-md w-full mx-4">
+            <div class="text-center">
+                <div class="text-6xl mb-4 voice-indicator">🎤</div>
+                <h3 class="text-2xl font-bold mb-4 text-blue-800">Voice Input Active</h3>
+                <p id="voice-input-status" class="text-gray-600 mb-6">Listening for your input...</p>
+                <div id="voice-input-result" class="bg-blue-50 p-4 rounded-xl mb-4 min-h-12 text-lg font-medium text-blue-800"></div>
+                <div class="flex gap-4">
+                    <button onclick="cancelVoiceInput()" class="flex-1 bg-gray-500 text-white py-3 rounded-xl hover:bg-gray-600 transition-colors">Cancel</button>
+                    <button onclick="confirmVoiceInput()" class="flex-1 bg-blue-600 text-white py-3 rounded-xl hover:bg-blue-700 transition-colors">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accessibility Controls Panel -->
+    <div id="accessibility-panel" class="fixed top-20 right-4 z-40 bg-white rounded-xl shadow-2xl border-2 border-blue-100 transition-all duration-300 transform translate-x-full">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-gray-800">🔧 Accessibility Settings</h3>
+                <button onclick="toggleAccessibilityPanel()" class="text-gray-500 hover:text-gray-700 text-xl">✕</button>
+            </div>
+            
+            <!-- Language Selection -->
+            <div class="mb-6">
+                <label class="block text-sm font-semibold mb-2 text-gray-700">🌐 Language:</label>
+                <select onchange="changeLanguage(this.value)" class="w-full p-3 border-2 border-gray-300 rounded-lg text-sm focus:border-blue-500 focus:outline-none">
+                    <option value="en">🇺🇸 English</option>
+                    <option value="hi">🇮🇳 हिंदी</option>
+                    <option value="te">🇮🇳 తెలుగు</option>
+                </select>
+            </div>
+            
+            <!-- Accessibility Mode Selection -->
+            <div class="mb-6">
+                <label class="block text-sm font-semibold mb-3 text-gray-700">♿ Accessibility Mode:</label>
+                <div class="space-y-2">
+                    <button onclick="setAccessibilityMode('normal')" class="w-full px-4 py-3 bg-gray-100 rounded-lg text-sm hover:bg-gray-200 transition-colors font-medium text-left flex items-center gap-3" title="Normal Mode">
+                        <span class="text-lg">👤</span>
+                        <span>Normal Mode</span>
+                    </button>
+                    <button onclick="setAccessibilityMode('visual')" class="w-full px-4 py-3 bg-blue-100 rounded-lg text-sm hover:bg-blue-200 transition-colors font-medium text-left flex items-center gap-3" title="Visual Impairment Support">
+                        <span class="text-lg">👁️</span>
+                        <span>Visual Impairment</span>
+                    </button>
+                    <button onclick="setAccessibilityMode('hearing')" class="w-full px-4 py-3 bg-green-100 rounded-lg text-sm hover:bg-green-200 transition-colors font-medium text-left flex items-center gap-3" title="Hearing Impairment Support">
+                        <span class="text-lg">👂</span>
+                        <span>Hearing Impairment</span>
+                    </button>
+                    <button onclick="setAccessibilityMode('both')" class="w-full px-4 py-3 bg-purple-100 rounded-lg text-sm hover:bg-purple-200 transition-colors font-medium text-left flex items-center gap-3" title="Both Impairments Support">
+                        <span class="text-lg">👁️👂</span>
+                        <span>Both Impairments</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Voice Control -->
+            <div class="border-t pt-4">
+                <label class="block text-sm font-semibold mb-3 text-gray-700">🎤 Voice Control:</label>
+                <button onclick="toggleVoiceControl()" id="voice-control-btn" class="w-full px-4 py-3 bg-red-100 rounded-lg text-sm hover:bg-red-200 transition-colors font-medium flex items-center justify-center gap-2">
+                    <span>🎤</span>
+                    <span>Activate Voice Control</span>
+                </button>
+                <div id="voice-status" class="text-xs text-center mt-2 text-gray-600">Click to activate</div>
+            </div>
+            
+            <!-- Quick Help -->
+            <div class="border-t pt-4 mt-4">
+                <button onclick="showHelp()" class="w-full px-4 py-3 bg-yellow-100 rounded-lg text-sm hover:bg-yellow-200 transition-colors font-medium flex items-center justify-center gap-2">
+                    <span>❓</span>
+                    <span>Help & Shortcuts</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accessibility Toggle Button -->
+    <div class="fixed top-20 right-4 z-50">
+        <button onclick="toggleAccessibilityPanel()" id="accessibility-toggle" class="bg-blue-600 text-white p-3 rounded-full shadow-xl hover:bg-blue-700 transition-all transform hover:scale-110" title="Open Accessibility Settings">
+            <span class="text-xl">♿</span>
+        </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-4 shadow-2xl">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <div class="text-3xl">🎓</div>
+                <div>
+                    <h1 class="text-2xl font-bold">EduAccess</h1>
+                    <p class="text-blue-100 text-sm">Learning Without Limits</p>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="showPage('home')" class="px-5 py-2 bg-blue-800 rounded-lg hover:bg-blue-900 transition-colors font-medium">🏠 Home</button>
+                <button onclick="showPage('profile')" class="px-5 py-2 bg-blue-800 rounded-lg hover:bg-blue-900 transition-colors font-medium">👤 Profile</button>
+                <button onclick="showPage('dashboard')" class="px-5 py-2 bg-blue-800 rounded-lg hover:bg-blue-900 transition-colors font-medium">📚 Courses</button>
+                <button onclick="showPage('admin')" class="px-5 py-2 bg-blue-800 rounded-lg hover:bg-blue-900 transition-colors font-medium">📊 Admin</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="home-page" class="page">
+        <main class="container mx-auto px-4 py-16">
+            <div class="text-center mb-16">
+                <h1 class="text-6xl font-bold text-blue-800 mb-6 leading-tight">EduAccess – Learning Without Limits</h1>
+                <p class="text-2xl text-gray-600 mb-10 max-w-3xl mx-auto">Empowering Every Learner Through Accessibility</p>
+                
+                <div class="mb-10">
+                    <button onclick="speakText('Welcome to EduAccess - Learning Without Limits. Empowering Every Learner Through Accessibility. Your inclusive learning journey starts here.')" class="voice-button bg-green-500 text-white px-6 py-3 rounded-full hover:bg-green-600 transition-colors font-medium">🔊 Welcome Message</button>
+                </div>
+                
+                <div class="flex justify-center gap-8 flex-wrap">
+                    <button onclick="showPage('profile')" class="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-10 py-5 rounded-xl text-xl hover:from-blue-700 hover:to-blue-800 transition-all transform hover:scale-105 shadow-lg font-semibold">📝 Sign Up</button>
+                    <button onclick="showPage('profile')" class="bg-gradient-to-r from-green-600 to-green-700 text-white px-10 py-5 rounded-xl text-xl hover:from-green-700 hover:to-green-800 transition-all transform hover:scale-105 shadow-lg font-semibold">🔑 Login</button>
+                    <button onclick="showPage('dashboard')" class="bg-gradient-to-r from-purple-600 to-purple-700 text-white px-10 py-5 rounded-xl text-xl hover:from-purple-700 hover:to-purple-800 transition-all transform hover:scale-105 shadow-lg font-semibold">🚀 Explore Courses</button>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-10 mt-20">
+                <div class="bg-white p-8 rounded-2xl shadow-xl text-center hover:shadow-2xl transition-shadow">
+                    <div class="text-6xl mb-6">👁️</div>
+                    <h3 class="text-2xl font-bold mb-4 text-blue-800">Visual Accessibility</h3>
+                    <p class="text-gray-600 text-lg leading-relaxed">High contrast modes, large fonts, voice navigation, and screen reader compatibility for visually impaired learners.</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-xl text-center hover:shadow-2xl transition-shadow">
+                    <div class="text-6xl mb-6">👂</div>
+                    <h3 class="text-2xl font-bold mb-4 text-green-800">Hearing Accessibility</h3>
+                    <p class="text-gray-600 text-lg leading-relaxed">Comprehensive subtitles, transcripts, visual cues, and sign language support for hearing impaired learners.</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-xl text-center hover:shadow-2xl transition-shadow">
+                    <div class="text-6xl mb-6">🤖</div>
+                    <h3 class="text-2xl font-bold mb-4 text-purple-800">AI-Powered Learning</h3>
+                    <p class="text-gray-600 text-lg leading-relaxed">Intelligent tutoring, personalized learning paths, and adaptive content delivery for optimal learning outcomes.</p>
+                </div>
+            </div>
+
+            <div class="text-center mt-16">
+                <button onclick="showFeedback()" class="bg-orange-500 text-white px-8 py-4 rounded-xl text-lg hover:bg-orange-600 transition-colors font-medium">💬 Give Feedback</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Profile Setup Page -->
+    <div id="profile-page" class="page hidden">
+        <main class="container mx-auto px-4 py-12">
+            <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-10">
+                <h2 class="text-4xl font-bold text-center mb-10 text-blue-800">👤 Profile Setup</h2>
+                
+                <form onsubmit="saveProfile(event)" class="space-y-8">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="name" class="block text-xl font-semibold mb-3 text-gray-700">Name:</label>
+                            <div class="relative">
+                                <input type="text" id="name" class="w-full p-4 pr-16 border-2 border-gray-300 rounded-xl text-lg focus:border-blue-500 focus:outline-none" required>
+                                <button type="button" onclick="startVoiceInputForField('name')" class="absolute right-4 top-4 text-blue-600 hover:text-blue-800 text-xl" title="Voice Input for Name">🎤</button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label for="email" class="block text-xl font-semibold mb-3 text-gray-700">Email:</label>
+                            <div class="relative">
+                                <input type="email" id="email" class="w-full p-4 pr-16 border-2 border-gray-300 rounded-xl text-lg focus:border-blue-500 focus:outline-none" required>
+                                <button type="button" onclick="startVoiceInputForField('email')" class="absolute right-4 top-4 text-blue-600 hover:text-blue-800 text-xl" title="Voice Input for Email">🎤</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xl font-semibold mb-4 text-gray-700">Disability Type:</label>
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl hover:border-blue-300 cursor-pointer">
+                                <input type="checkbox" class="mr-4 w-6 h-6 text-blue-600"> 
+                                <span class="text-lg">👁️ Visual Impairment</span>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl hover:border-blue-300 cursor-pointer">
+                                <input type="checkbox" class="mr-4 w-6 h-6 text-blue-600"> 
+                                <span class="text-lg">👂 Hearing Impairment</span>
+                            </label>
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl hover:border-blue-300 cursor-pointer">
+                                <input type="checkbox" class="mr-4 w-6 h-6 text-blue-600"> 
+                                <span class="text-lg">🤲 Motor Impairment</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xl font-semibold mb-6 text-gray-700">Preferred Features:</label>
+                        <div class="space-y-6">
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-2xl">🎤</span>
+                                    <span class="text-lg font-medium">Voice Navigation</span>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer">
+                                    <div class="w-14 h-8 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-7 after:w-7 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-2xl">🔊</span>
+                                    <span class="text-lg font-medium">Text-to-Speech</span>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer" checked>
+                                    <div class="w-14 h-8 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-7 after:w-7 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-2xl">📜</span>
+                                    <span class="text-lg font-medium">Subtitles & Transcripts</span>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer" checked>
+                                    <div class="w-14 h-8 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-7 after:w-7 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                            
+                            <div class="p-4 bg-gray-50 rounded-xl">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <span class="text-2xl">🔤</span>
+                                    <label class="text-lg font-medium">Font Size:</label>
+                                </div>
+                                <input type="range" min="14" max="28" value="18" class="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer" onchange="updateFontSize(this.value)">
+                                <div class="flex justify-between text-sm text-gray-600 mt-2">
+                                    <span>Small</span>
+                                    <span id="font-size-display" class="font-semibold">18px</span>
+                                    <span>Large</span>
+                                </div>
+                            </div>
+                            
+                            <div class="p-4 bg-gray-50 rounded-xl">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <span class="text-2xl">🎨</span>
+                                    <label class="text-lg font-medium">Contrast Level:</label>
+                                </div>
+                                <input type="range" min="100" max="200" value="100" class="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer" onchange="updateContrast(this.value)">
+                                <div class="flex justify-between text-sm text-gray-600 mt-2">
+                                    <span>Normal</span>
+                                    <span id="contrast-display" class="font-semibold">100%</span>
+                                    <span>High</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-5 rounded-xl text-xl hover:from-blue-700 hover:to-blue-800 transition-all transform hover:scale-105 shadow-lg font-semibold">💾 Save Preferences</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- Course Dashboard -->
+    <div id="dashboard-page" class="page hidden">
+        <main class="container mx-auto px-4 py-12">
+            <div class="flex justify-between items-center mb-12">
+                <h2 class="text-4xl font-bold text-blue-800">📚 Course Dashboard</h2>
+                <div class="flex items-center gap-6">
+                    <div class="relative">
+                        <input type="text" id="search-courses" placeholder="Search courses..." class="pl-6 pr-16 py-4 border-2 border-gray-300 rounded-xl w-96 text-lg focus:border-blue-500 focus:outline-none">
+                        <button onclick="startVoiceInputForField('search-courses')" class="absolute right-4 top-4 text-blue-600 hover:text-blue-800 text-xl" title="Voice Search">🎤</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="course-card bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <div class="bg-gradient-to-br from-blue-500 to-blue-600 h-40 flex items-center justify-center text-white text-6xl">🐍</div>
+                    <div class="p-8">
+                        <h3 class="text-2xl font-bold mb-3 text-blue-800">Python Basics</h3>
+                        <p class="text-gray-600 mb-6 text-lg">Learn programming fundamentals with Python through interactive lessons and hands-on exercises.</p>
+                        <div class="flex items-center gap-3 mb-6 flex-wrap">
+                            <span class="accessibility-feature bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">🎥 Subtitled Video</span>
+                            <span class="accessibility-feature bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">📜 Transcript Available</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="showPage('lesson')" class="flex-1 bg-blue-600 text-white py-3 rounded-xl hover:bg-blue-700 transition-colors font-medium">Start Course</button>
+                            <button onclick="speakText('Python Basics course. Learn programming fundamentals with Python through interactive lessons and hands-on exercises. Subtitled video and transcript available.')" class="px-4 py-3 bg-gray-200 rounded-xl hover:bg-gray-300 transition-colors text-xl">🔊</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="course-card bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <div class="bg-gradient-to-br from-green-500 to-green-600 h-40 flex items-center justify-center text-white text-6xl">📚</div>
+                    <div class="p-8">
+                        <h3 class="text-2xl font-bold mb-3 text-green-800">English Learning</h3>
+                        <p class="text-gray-600 mb-6 text-lg">Improve your English language skills with comprehensive grammar, vocabulary, and conversation practice.</p>
+                        <div class="flex items-center gap-3 mb-6 flex-wrap">
+                            <span class="accessibility-feature bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">🎥 Subtitled Video</span>
+                            <span class="accessibility-feature bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">📜 Transcript Available</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="showPage('lesson')" class="flex-1 bg-green-600 text-white py-3 rounded-xl hover:bg-green-700 transition-colors font-medium">Start Course</button>
+                            <button onclick="speakText('English Learning course. Improve your English language skills with comprehensive grammar, vocabulary, and conversation practice. Subtitled video and transcript available.')" class="px-4 py-3 bg-gray-200 rounded-xl hover:bg-gray-300 transition-colors text-xl">🔊</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="course-card bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <div class="bg-gradient-to-br from-purple-500 to-purple-600 h-40 flex items-center justify-center text-white text-6xl">👋</div>
+                    <div class="p-8">
+                        <h3 class="text-2xl font-bold mb-3 text-purple-800">Sign Language 101</h3>
+                        <p class="text-gray-600 mb-6 text-lg">Master basic sign language communication with interactive video lessons and practice sessions.</p>
+                        <div class="flex items-center gap-3 mb-6 flex-wrap">
+                            <span class="accessibility-feature bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">🎥 Subtitled Video</span>
+                            <span class="accessibility-feature bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">📜 Transcript Available</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="showPage('lesson')" class="flex-1 bg-purple-600 text-white py-3 rounded-xl hover:bg-purple-700 transition-colors font-medium">Start Course</button>
+                            <button onclick="speakText('Sign Language 101 course. Master basic sign language communication with interactive video lessons and practice sessions. Subtitled video and transcript available.')" class="px-4 py-3 bg-gray-200 rounded-xl hover:bg-gray-300 transition-colors text-xl">🔊</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="course-card bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <div class="bg-gradient-to-br from-orange-500 to-orange-600 h-40 flex items-center justify-center text-white text-6xl">🧮</div>
+                    <div class="p-8">
+                        <h3 class="text-2xl font-bold mb-3 text-orange-800">Mathematics Fundamentals</h3>
+                        <p class="text-gray-600 mb-6 text-lg">Build strong mathematical foundations with visual explanations and step-by-step problem solving.</p>
+                        <div class="flex items-center gap-3 mb-6 flex-wrap">
+                            <span class="accessibility-feature bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">🎥 Subtitled Video</span>
+                            <span class="accessibility-feature bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">📜 Transcript Available</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="showPage('lesson')" class="flex-1 bg-orange-600 text-white py-3 rounded-xl hover:bg-orange-700 transition-colors font-medium">Start Course</button>
+                            <button onclick="speakText('Mathematics Fundamentals course. Build strong mathematical foundations with visual explanations and step-by-step problem solving. Subtitled video and transcript available.')" class="px-4 py-3 bg-gray-200 rounded-xl hover:bg-gray-300 transition-colors text-xl">🔊</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="course-card bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <div class="bg-gradient-to-br from-red-500 to-red-600 h-40 flex items-center justify-center text-white text-6xl">🎨</div>
+                    <div class="p-8">
+                        <h3 class="text-2xl font-bold mb-3 text-red-800">Digital Art & Design</h3>
+                        <p class="text-gray-600 mb-6 text-lg">Explore creativity through digital art tools and design principles with accessible tutorials.</p>
+                        <div class="flex items-center gap-3 mb-6 flex-wrap">
+                            <span class="accessibility-feature bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">🎥 Subtitled Video</span>
+                            <span class="accessibility-feature bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">📜 Transcript Available</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="showPage('lesson')" class="flex-1 bg-red-600 text-white py-3 rounded-xl hover:bg-red-700 transition-colors font-medium">Start Course</button>
+                            <button onclick="speakText('Digital Art and Design course. Explore creativity through digital art tools and design principles with accessible tutorials. Subtitled video and transcript available.')" class="px-4 py-3 bg-gray-200 rounded-xl hover:bg-gray-300 transition-colors text-xl">🔊</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="course-card bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <div class="bg-gradient-to-br from-teal-500 to-teal-600 h-40 flex items-center justify-center text-white text-6xl">🌍</div>
+                    <div class="p-8">
+                        <h3 class="text-2xl font-bold mb-3 text-teal-800">World Geography</h3>
+                        <p class="text-gray-600 mb-6 text-lg">Discover the world through interactive maps, cultural insights, and geographical exploration.</p>
+                        <div class="flex items-center gap-3 mb-6 flex-wrap">
+                            <span class="accessibility-feature bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">🎥 Subtitled Video</span>
+                            <span class="accessibility-feature bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">📜 Transcript Available</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="showPage('lesson')" class="flex-1 bg-teal-600 text-white py-3 rounded-xl hover:bg-teal-700 transition-colors font-medium">Start Course</button>
+                            <button onclick="speakText('World Geography course. Discover the world through interactive maps, cultural insights, and geographical exploration. Subtitled video and transcript available.')" class="px-4 py-3 bg-gray-200 rounded-xl hover:bg-gray-300 transition-colors text-xl">🔊</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-center">
+                <button onclick="showPage('quiz')" class="bg-gradient-to-r from-orange-600 to-orange-700 text-white px-10 py-4 rounded-xl text-lg hover:from-orange-700 hover:to-orange-800 transition-all transform hover:scale-105 shadow-lg font-semibold">🧩 Take Practice Quiz</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Lesson Player -->
+    <div id="lesson-page" class="page hidden">
+        <main class="container mx-auto px-4 py-12">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-4xl font-bold mb-8 text-blue-800">🐍 Python Basics - Lesson 1: Variables & Data Types</h2>
+                
+                <div class="video-container mb-8" style="height: 500px;">
+                    <video id="lesson-video" class="w-full h-full" controls>
+                        <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+                        <track kind="subtitles" src="#" srclang="en" label="English" default>
+                        Your browser does not support the video tag.
+                    </video>
+                    
+                    <div class="subtitle-bar" id="subtitles">
+                        Welcome to Python programming. Let's start with variables and data types.
+                    </div>
+                    
+                    <div class="sign-language-avatar" id="sign-avatar">
+                        👋
+                    </div>
+                    
+                    <div class="absolute bottom-4 left-4 right-4 flex items-center gap-4 bg-black bg-opacity-70 p-4 rounded-xl">
+                        <button onclick="togglePlay()" class="text-white text-3xl hover:text-blue-300 transition-colors">⏯️</button>
+                        <button onclick="skipBackward()" class="text-white text-2xl hover:text-blue-300 transition-colors">⏪</button>
+                        <button onclick="skipForward()" class="text-white text-2xl hover:text-blue-300 transition-colors">⏩</button>
+                        <input type="range" class="flex-1 mx-4 h-2" min="0" max="100" value="0" onchange="seekVideo(this.value)">
+                        <button onclick="toggleSubtitles()" class="text-white bg-blue-600 px-3 py-1 rounded hover:bg-blue-700 transition-colors font-medium">CC</button>
+                        <button onclick="adjustVolume()" class="text-white text-2xl hover:text-blue-300 transition-colors">🔊</button>
+                        <button onclick="toggleFullscreen()" class="text-white text-2xl hover:text-blue-300 transition-colors">⛶</button>
+                    </div>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="bg-white p-8 rounded-2xl shadow-xl">
+                        <h3 class="text-2xl font-bold mb-6 text-blue-800">🛠️ Lesson Tools</h3>
+                        <div class="space-y-4">
+                            <button onclick="generateTranscript()" class="w-full bg-blue-600 text-white py-4 rounded-xl hover:bg-blue-700 transition-colors font-medium text-lg">📜 Generate Transcript</button>
+                            <button onclick="summarizeLesson()" class="w-full bg-green-600 text-white py-4 rounded-xl hover:bg-green-700 transition-colors font-medium text-lg">📝 Summarize Lesson</button>
+                            <button onclick="toggleTTS()" class="w-full bg-purple-600 text-white py-4 rounded-xl hover:bg-purple-700 transition-colors font-medium text-lg">🔊 Text-to-Speech</button>
+                            <button onclick="showPage('quiz')" class="w-full bg-orange-600 text-white py-4 rounded-xl hover:bg-orange-700 transition-colors font-medium text-lg">🧩 Take Quiz</button>
+                            <button onclick="downloadNotes()" class="w-full bg-gray-600 text-white py-4 rounded-xl hover:bg-gray-700 transition-colors font-medium text-lg">📥 Download Notes</button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-8 rounded-2xl shadow-xl">
+                        <h3 class="text-2xl font-bold mb-6 text-green-800">📖 Lesson Content</h3>
+                        <div id="lesson-content" class="space-y-4 text-gray-700 text-lg leading-relaxed">
+                            <p class="font-semibold text-blue-800">In this lesson, we'll cover:</p>
+                            <ul class="list-disc list-inside space-y-2 ml-4">
+                                <li>What are variables in Python and why they're important</li>
+                                <li>Different data types: strings, integers, floats, and booleans</li>
+                                <li>How to assign values to variables properly</li>
+                                <li>Basic operations with variables and type conversion</li>
+                                <li>Best practices for variable naming conventions</li>
+                            </ul>
+                            <div class="mt-6 p-4 bg-blue-50 rounded-xl">
+                                <p class="font-semibold text-blue-800">💡 Key Concept:</p>
+                                <p>Variables in Python are like labeled containers that store different types of data. Unlike some programming languages, Python automatically determines the data type based on the value you assign.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 flex justify-between">
+                    <button onclick="showPage('dashboard')" class="bg-gray-600 text-white px-8 py-4 rounded-xl hover:bg-gray-700 transition-colors font-medium text-lg">← Back to Dashboard</button>
+                    <button onclick="showPage('quiz')" class="bg-blue-600 text-white px-8 py-4 rounded-xl hover:bg-blue-700 transition-colors font-medium text-lg">Next: Quiz →</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Quiz Page -->
+    <div id="quiz-page" class="page hidden">
+        <main class="container mx-auto px-4 py-12">
+            <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl p-10">
+                <h2 class="text-4xl font-bold text-center mb-10 text-blue-800">🧩 Python Basics Quiz</h2>
+                
+                <div id="quiz-container">
+                    <div class="mb-10">
+                        <div class="flex items-center gap-6 mb-6">
+                            <h3 class="text-2xl font-bold text-gray-700">Question 1 of 3</h3>
+                            <button onclick="speakText(document.getElementById('current-question').textContent)" class="px-4 py-2 bg-blue-100 rounded-xl hover:bg-blue-200 transition-colors font-medium">🔊 Read Question</button>
+                            <button onclick="startVoiceAnswer()" class="px-4 py-2 bg-green-100 rounded-xl hover:bg-green-200 transition-colors font-medium">🎤 Voice Answer</button>
+                        </div>
+                        
+                        <p id="current-question" class="text-xl mb-8 p-6 bg-blue-50 rounded-xl font-medium">What is the correct way to create a variable in Python?</p>
+                        
+                        <div class="space-y-4">
+                            <label class="flex items-center p-6 border-2 border-gray-300 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
+                                <input type="radio" name="answer" value="a" class="mr-6 w-6 h-6 text-blue-600">
+                                <span class="text-lg">var x = 5</span>
+                            </label>
+                            <label class="flex items-center p-6 border-2 border-gray-300 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
+                                <input type="radio" name="answer" value="b" class="mr-6 w-6 h-6 text-blue-600">
+                                <span class="text-lg font-semibold text-green-700">x = 5</span>
+                            </label>
+                            <label class="flex items-center p-6 border-2 border-gray-300 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
+                                <input type="radio" name="answer" value="c" class="mr-6 w-6 h-6 text-blue-600">
+                                <span class="text-lg">int x = 5</span>
+                            </label>
+                            <label class="flex items-center p-6 border-2 border-gray-300 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
+                                <input type="radio" name="answer" value="d" class="mr-6 w-6 h-6 text-blue-600">
+                                <span class="text-lg">create x = 5</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between">
+                        <button onclick="showPage('lesson')" class="bg-gray-600 text-white px-8 py-4 rounded-xl hover:bg-gray-700 transition-colors font-medium text-lg">← Back to Lesson</button>
+                        <button onclick="submitQuiz()" class="bg-blue-600 text-white px-8 py-4 rounded-xl hover:bg-blue-700 transition-colors font-medium text-lg">Submit Answer</button>
+                    </div>
+                </div>
+                
+                <div id="quiz-results" class="hidden text-center">
+                    <div class="text-8xl mb-6">🎉</div>
+                    <h3 class="text-3xl font-bold text-green-600 mb-6">Excellent Work!</h3>
+                    <p class="text-xl mb-8 leading-relaxed max-w-2xl mx-auto">Congratulations! You got the answer right. In Python, you create variables by simply assigning a value using the equals sign: <code class="bg-gray-100 px-2 py-1 rounded font-mono">x = 5</code></p>
+                    <div class="flex justify-center gap-6">
+                        <button onclick="showPage('dashboard')" class="bg-blue-600 text-white px-8 py-4 rounded-xl hover:bg-blue-700 transition-colors font-medium text-lg">📚 Back to Dashboard</button>
+                        <button onclick="showPage('chatbot')" class="bg-green-600 text-white px-8 py-4 rounded-xl hover:bg-green-700 transition-colors font-medium text-lg">🤖 Ask AI Tutor</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- AI Tutor Chatbot Page -->
+    <div id="chatbot-page" class="page hidden">
+        <main class="container mx-auto px-4 py-12">
+            <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-2xl">
+                <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-8 rounded-t-2xl">
+                    <div class="flex items-center gap-6">
+                        <div class="text-6xl">🤖</div>
+                        <div>
+                            <h2 class="text-3xl font-bold">AI Tutor Assistant</h2>
+                            <p class="text-blue-100 text-lg">Ask me anything about your lessons! I'm here to help you learn.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="chat-messages" class="h-96 overflow-y-auto p-8 space-y-6">
+                    <div class="flex items-start gap-4">
+                        <div class="text-3xl">🤖</div>
+                        <div class="bg-blue-100 p-6 rounded-2xl flex-1 max-w-3xl">
+                            <p class="text-lg leading-relaxed">Hello! I'm your AI tutor assistant. I can help you with questions about Python programming, explain concepts in simple terms, provide examples, and assist with your learning journey. How can I help you today?</p>
+                        </div>
+                        <button onclick="speakText('Hello! I am your AI tutor assistant. I can help you with questions about Python programming, explain concepts in simple terms, provide examples, and assist with your learning journey. How can I help you today?')" class="px-3 py-2 bg-gray-200 rounded-xl hover:bg-gray-300 transition-colors">🔊</button>
+                    </div>
+                </div>
+                
+                <div class="p-8 border-t-2 border-gray-100">
+                    <div class="flex gap-4 mb-6">
+                        <input type="text" id="chat-input" placeholder="Type your question here..." class="flex-1 p-4 border-2 border-gray-300 rounded-xl text-lg focus:border-blue-500 focus:outline-none" onkeypress="handleChatKeypress(event)">
+                        <button onclick="startVoiceInputForField('chat-input')" class="px-6 py-4 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors text-xl" title="Voice Input">🎤</button>
+                        <button onclick="sendMessage()" class="px-8 py-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-medium text-lg">Send</button>
+                    </div>
+                    
+                    <div class="flex gap-3 flex-wrap">
+                        <button onclick="askPredefined('What is a variable in Python?')" class="px-4 py-2 bg-gray-200 rounded-xl hover:bg-gray-300 transition-colors font-medium">What is a variable?</button>
+                        <button onclick="askPredefined('How do I create a list in Python?')" class="px-4 py-2 bg-gray-200 rounded-xl hover:bg-gray-300 transition-colors font-medium">How to create lists?</button>
+                        <button onclick="askPredefined('Explain Python data types')" class="px-4 py-2 bg-gray-200 rounded-xl hover:bg-gray-300 transition-colors font-medium">Data types</button>
+                        <button onclick="askPredefined('What are functions in Python?')" class="px-4 py-2 bg-gray-200 rounded-xl hover:bg-gray-300 transition-colors font-medium">Python functions</button>
+                    </div>
+                </div>
+                
+                <div class="p-6 text-center border-t border-gray-100">
+                    <button onclick="showPage('dashboard')" class="bg-gray-600 text-white px-8 py-4 rounded-xl hover:bg-gray-700 transition-colors font-medium text-lg">← Back to Dashboard</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-page" class="page hidden">
+        <main class="container mx-auto px-4 py-12">
+            <h2 class="text-4xl font-bold mb-12 text-blue-800">📊 Admin Dashboard - Learning Analytics</h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <div class="bg-white p-8 rounded-2xl shadow-xl text-center">
+                    <div class="text-4xl mb-4">👥</div>
+                    <h3 class="text-xl font-bold mb-2 text-gray-700">Total Users</h3>
+                    <div class="text-4xl font-bold text-blue-600">1,247</div>
+                    <p class="text-green-600 font-medium">+12% from last month</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-xl text-center">
+                    <div class="text-4xl mb-4">📚</div>
+                    <h3 class="text-xl font-bold mb-2 text-gray-700">Active Courses</h3>
+                    <div class="text-4xl font-bold text-green-600">23</div>
+                    <p class="text-blue-600 font-medium">3 new this week</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-xl text-center">
+                    <div class="text-4xl mb-4">✅</div>
+                    <h3 class="text-xl font-bold mb-2 text-gray-700">Completion Rate</h3>
+                    <div class="text-4xl font-bold text-purple-600">87%</div>
+                    <p class="text-green-600 font-medium">+5% improvement</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-xl text-center">
+                    <div class="text-4xl mb-4">⭐</div>
+                    <h3 class="text-xl font-bold mb-2 text-gray-700">Satisfaction</h3>
+                    <div class="text-4xl font-bold text-orange-600">4.8/5</div>
+                    <p class="text-green-600 font-medium">Excellent rating</p>
+                </div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8 mb-8">
+                <div class="chart-container">
+                    <h3 class="text-2xl font-bold mb-6 text-gray-800">👥 Users by Disability Type</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">👁️</span>
+                                <span class="font-medium">Visual Impairment</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-40 bg-gray-200 rounded-full h-4">
+                                    <div class="bg-blue-600 h-4 rounded-full transition-all duration-1000" style="width: 45%"></div>
+                                </div>
+                                <span class="text-lg font-bold text-blue-600">45%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">👂</span>
+                                <span class="font-medium">Hearing Impairment</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-40 bg-gray-200 rounded-full h-4">
+                                    <div class="bg-green-600 h-4 rounded-full transition-all duration-1000" style="width: 35%"></div>
+                                </div>
+                                <span class="text-lg font-bold text-green-600">35%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">👁️👂</span>
+                                <span class="font-medium">Both Impairments</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-40 bg-gray-200 rounded-full h-4">
+                                    <div class="bg-purple-600 h-4 rounded-full transition-all duration-1000" style="width: 20%"></div>
+                                </div>
+                                <span class="text-lg font-bold text-purple-600">20%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3 class="text-2xl font-bold mb-6 text-gray-800">🔧 Most Used Features</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">🔊</span>
+                                <span class="font-medium">Text-to-Speech</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-40 bg-gray-200 rounded-full h-4">
+                                    <div class="bg-blue-600 h-4 rounded-full transition-all duration-1000" style="width: 85%"></div>
+                                </div>
+                                <span class="text-lg font-bold text-blue-600">85%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">📜</span>
+                                <span class="font-medium">Subtitles</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-40 bg-gray-200 rounded-full h-4">
+                                    <div class="bg-green-600 h-4 rounded-full transition-all duration-1000" style="width: 78%"></div>
+                                </div>
+                                <span class="text-lg font-bold text-green-600">78%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">🎤</span>
+                                <span class="font-medium">Voice Input</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-40 bg-gray-200 rounded-full h-4">
+                                    <div class="bg-purple-600 h-4 rounded-full transition-all duration-1000" style="width: 62%"></div>
+                                </div>
+                                <span class="text-lg font-bold text-purple-600">62%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">🤖</span>
+                                <span class="font-medium">AI Tutor</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-40 bg-gray-200 rounded-full h-4">
+                                    <div class="bg-orange-600 h-4 rounded-full transition-all duration-1000" style="width: 54%"></div>
+                                </div>
+                                <span class="text-lg font-bold text-orange-600">54%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 mb-8">
+                <div class="chart-container">
+                    <h3 class="text-2xl font-bold mb-6 text-gray-800">📈 Weekly Learning Progress</h3>
+                    <div class="h-64 flex items-end justify-between gap-2">
+                        <div class="flex flex-col items-center">
+                            <div class="bg-blue-500 w-8 rounded-t transition-all duration-1000" style="height: 60%"></div>
+                            <span class="text-sm mt-2 font-medium">Mon</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="bg-blue-500 w-8 rounded-t transition-all duration-1000" style="height: 75%"></div>
+                            <span class="text-sm mt-2 font-medium">Tue</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="bg-blue-500 w-8 rounded-t transition-all duration-1000" style="height: 45%"></div>
+                            <span class="text-sm mt-2 font-medium">Wed</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="bg-blue-500 w-8 rounded-t transition-all duration-1000" style="height: 85%"></div>
+                            <span class="text-sm mt-2 font-medium">Thu</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="bg-blue-500 w-8 rounded-t transition-all duration-1000" style="height: 70%"></div>
+                            <span class="text-sm mt-2 font-medium">Fri</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="bg-blue-500 w-8 rounded-t transition-all duration-1000" style="height: 55%"></div>
+                            <span class="text-sm mt-2 font-medium">Sat</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="bg-blue-500 w-8 rounded-t transition-all duration-1000" style="height: 40%"></div>
+                            <span class="text-sm mt-2 font-medium">Sun</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3 class="text-2xl font-bold mb-6 text-gray-800">🏆 Course Completion Rates</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium">Python Basics</span>
+                            <div class="flex items-center gap-3">
+                                <div class="w-32 bg-gray-200 rounded-full h-3">
+                                    <div class="bg-green-500 h-3 rounded-full transition-all duration-1000" style="width: 92%"></div>
+                                </div>
+                                <span class="text-sm font-bold">92%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium">English Learning</span>
+                            <div class="flex items-center gap-3">
+                                <div class="w-32 bg-gray-200 rounded-full h-3">
+                                    <div class="bg-blue-500 h-3 rounded-full transition-all duration-1000" style="width: 87%"></div>
+                                </div>
+                                <span class="text-sm font-bold">87%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium">Sign Language 101</span>
+                            <div class="flex items-center gap-3">
+                                <div class="w-32 bg-gray-200 rounded-full h-3">
+                                    <div class="bg-purple-500 h-3 rounded-full transition-all duration-1000" style="width: 79%"></div>
+                                </div>
+                                <span class="text-sm font-bold">79%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium">Mathematics</span>
+                            <div class="flex items-center gap-3">
+                                <div class="w-32 bg-gray-200 rounded-full h-3">
+                                    <div class="bg-orange-500 h-3 rounded-full transition-all duration-1000" style="width: 84%"></div>
+                                </div>
+                                <span class="text-sm font-bold">84%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <button onclick="showPage('home')" class="bg-blue-600 text-white px-8 py-4 rounded-xl hover:bg-blue-700 transition-colors font-medium text-lg">← Back to Home</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Chatbot -->
+    <div class="chatbot">
+        <button onclick="showPage('chatbot')" class="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-5 rounded-full shadow-2xl hover:from-blue-700 hover:to-blue-800 text-3xl transition-all transform hover:scale-110">
+            🤖
+        </button>
+    </div>
+
+    <!-- Floating Help Button -->
+    <div class="floating-help">
+        <button onclick="showHelp()" class="bg-green-600 text-white p-4 rounded-full shadow-xl hover:bg-green-700 text-2xl transition-all transform hover:scale-110">
+            ❓
+        </button>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedback-modal" class="feedback-modal hidden">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl max-w-md w-full mx-4">
+            <h3 class="text-2xl font-bold mb-6 text-center text-blue-800">💬 Your Feedback Matters!</h3>
+            <p class="text-gray-600 mb-6 text-center">How was your experience with EduAccess?</p>
+            
+            <div class="flex justify-center gap-4 mb-6">
+                <button onclick="submitFeedback('😢')" class="text-4xl hover:scale-125 transition-transform">😢</button>
+                <button onclick="submitFeedback('😐')" class="text-4xl hover:scale-125 transition-transform">😐</button>
+                <button onclick="submitFeedback('😊')" class="text-4xl hover:scale-125 transition-transform">😊</button>
+                <button onclick="submitFeedback('😍')" class="text-4xl hover:scale-125 transition-transform">😍</button>
+            </div>
+            
+            <textarea placeholder="Tell us more about your experience..." class="w-full p-4 border-2 border-gray-300 rounded-xl mb-4 focus:border-blue-500 focus:outline-none" rows="3"></textarea>
+            
+            <div class="flex gap-4">
+                <button onclick="hideFeedback()" class="flex-1 bg-gray-500 text-white py-3 rounded-xl hover:bg-gray-600 transition-colors">Cancel</button>
+                <button onclick="submitFeedback('submit')" class="flex-1 bg-blue-600 text-white py-3 rounded-xl hover:bg-blue-700 transition-colors">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentAccessibilityMode = 'normal';
+        let speechSynthesis = window.speechSynthesis;
+        let isPlaying = false;
+        let subtitlesEnabled = true;
+        let currentLanguage = 'en';
+        let voiceControlActive = false;
+        let voiceRecognition = null;
+        let signLanguageActive = false;
+        let cameraStream = null;
+        let gestureDetectionInterval = null;
+        let currentVoiceInputField = null;
+        let voiceInputRecognition = null;
+
+        const translations = {
+            en: {
+                welcome: "Welcome to EduAccess - Learning Without Limits. Empowering Every Learner Through Accessibility.",
+                visualMode: "Visually impaired mode activated. High contrast, large fonts, and voice features enabled. All text will be read aloud automatically.",
+                hearingMode: "Hearing impaired mode activated. Enhanced visual cues, subtitles, and sign language support enabled. All audio content has visual alternatives.",
+                bothMode: "Dual impairment mode activated. All accessibility features enabled including voice navigation, high contrast, subtitles, and enhanced visual feedback.",
+                voiceControlOn: "Voice control activated. Say commands like 'go to profile', 'open courses', 'read this', or 'help me' to navigate.",
+                voiceControlOff: "Voice control deactivated. Click the voice control button to reactivate.",
+                profileSaved: "Profile preferences saved successfully. Your accessibility settings are now active across all pages.",
+                navigationHelp: "Navigation help: You can say 'go to home', 'open profile', 'show courses', 'start lesson', 'take quiz', 'chat with tutor', or 'admin dashboard'."
+            },
+            hi: {
+                welcome: "EduAccess में आपका स्वागत है - सीखने की कोई सीमा नहीं। पहुंच के माध्यम से हर शिक्षार्थी को सशक्त बनाना।",
+                visualMode: "दृष्टिबाधित मोड सक्रिय। उच्च कंट्रास्ट, बड़े फॉन्ट और आवाज सुविधाएं सक्षम। सभी टेक्स्ट स्वचालित रूप से पढ़ा जाएगा।",
+                hearingMode: "श्रवणबाधित मोड सक्रिय। बेहतर दृश्य संकेत, उपशीर्षक और सांकेतिक भाषा समर्थन सक्षम।",
+                bothMode: "दोहरी हानि मोड सक्रिय। आवाज नेवीगेशन, उच्च कंट्रास्ट, उपशीर्षक सहित सभी पहुंच सुविधाएं सक्षम।",
+                voiceControlOn: "आवाज नियंत्रण सक्रिय। 'प्रोफाइल पर जाएं', 'कोर्स खोलें', 'इसे पढ़ें' जैसे कमांड कहें।",
+                voiceControlOff: "आवाज नियंत्रण निष्क्रिय। पुनः सक्रिय करने के लिए आवाज नियंत्रण बटन दबाएं।",
+                profileSaved: "प्रोफाइल प्राथमिकताएं सफलतापूर्वक सहेजी गईं। आपकी पहुंच सेटिंग्स अब सभी पृष्ठों पर सक्रिय हैं।",
+                navigationHelp: "नेवीगेशन सहायता: आप 'होम पर जाएं', 'प्रोफाइल खोलें', 'कोर्स दिखाएं' कह सकते हैं।"
+            },
+            te: {
+                welcome: "EduAccess కు స్వాగతం - నేర్చుకోవడానికి పరిమితులు లేవు. ప్రాప్యత ద్వారా ప్రతి అభ్యాసకుడిని శక్తివంతం చేయడం।",
+                visualMode: "దృష్టి లోపం మోడ్ సక్రియం. అధిక కాంట్రాస్ట్, పెద్ద ఫాంట్లు మరియు వాయిస్ ఫీచర్లు ప్రారంభించబడ్డాయి।",
+                hearingMode: "వినికిడి లోపం మోడ్ సక్రియం. మెరుగైన దృశ్య సంకేతాలు, ఉపశీర్షికలు మరియు సంకేత భాష మద్దతు ప్రారంభించబడింది।",
+                bothMode: "ద్వంద్వ లోపం మోడ్ సక్రియం. వాయిస్ నావిగేషన్, అధిక కాంట్రాస్ట్, ఉపశీర్షికలతో సహా అన్ని ప్రాప్యత ఫీచర్లు ప్రారంభించబడ్డాయి।",
+                voiceControlOn: "వాయిస్ కంట్రోల్ సక్రియం. 'ప్రొఫైల్‌కు వెళ్లు', 'కోర్సులు తెరువు', 'దీన్ని చదువు' వంటి కమాండ్లు చెప్పండి।",
+                voiceControlOff: "వాయిస్ కంట్రోల్ నిష్క్రియం. మళ్లీ సక్రియం చేయడానికి వాయిస్ కంట్రోల్ బటన్ నొక్కండి।",
+                profileSaved: "ప్రొఫైల్ ప్రాధాన్యతలు విజయవంతంగా సేవ్ చేయబడ్డాయి. మీ ప్రాప్యత సెట్టింగ్‌లు ఇప్పుడు అన్ని పేజీలలో సక్రియంగా ఉన్నాయి।",
+                navigationHelp: "నావిగేషన్ సహాయం: మీరు 'హోమ్‌కు వెళ్లు', 'ప్రొఫైల్ తెరువు', 'కోర్సులు చూపించు' అని చెప్పవచ్చు।"
+            }
+        };
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            
+            document.getElementById(pageId + '-page').classList.remove('hidden');
+            document.getElementById(pageId + '-page').classList.add('fade-in');
+            
+            const pageNames = {
+                'home': 'Home page',
+                'profile': 'Profile setup page',
+                'dashboard': 'Course dashboard',
+                'lesson': 'Lesson player',
+                'quiz': 'Quiz page',
+                'chatbot': 'AI tutor chatbot',
+                'admin': 'Admin dashboard'
+            };
+            
+            if (currentAccessibilityMode === 'visual' || currentAccessibilityMode === 'both') {
+                speakText(`Navigated to ${pageNames[pageId]}`);
+            }
+        }
+
+        function setAccessibilityMode(mode) {
+            currentAccessibilityMode = mode;
+            document.body.className = document.body.className.replace(/accessibility-mode-\w+/g, '');
+            
+            if (mode !== 'normal') {
+                document.body.classList.add(`accessibility-mode-${mode}`);
+            }
+            
+            const modeNames = {
+                'visual': translations[currentLanguage].visualMode,
+                'hearing': translations[currentLanguage].hearingMode,
+                'both': translations[currentLanguage].bothMode
+            };
+            
+            if (mode === 'visual' || mode === 'both') {
+                speakText(modeNames[mode]);
+            }
+            
+            if (mode === 'hearing' || mode === 'both') {
+                showNotification(modeNames[mode]);
+            }
+        }
+
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            showNotification(`Language changed to ${lang === 'en' ? 'English' : lang === 'hi' ? 'हिंदी' : 'తెలుగు'}`);
+        }
+
+        function speakText(text) {
+            if (speechSynthesis) {
+                speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.8;
+                utterance.pitch = 1;
+                utterance.lang = currentLanguage === 'hi' ? 'hi-IN' : currentLanguage === 'te' ? 'te-IN' : 'en-US';
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification bg-blue-600 text-white p-4 rounded-xl shadow-2xl z-50 fade-in';
+            notification.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">ℹ️</span>
+                    <span class="font-medium">${message}</span>
+                </div>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 4000);
+        }
+
+        function saveProfile(event) {
+            event.preventDefault();
+            const name = document.getElementById('name').value;
+            
+            // Apply accessibility settings based on selected preferences
+            const visualImpairment = document.querySelector('input[type="checkbox"]').checked;
+            const hearingImpairment = document.querySelectorAll('input[type="checkbox"]')[1].checked;
+            
+            if (visualImpairment && hearingImpairment) {
+                setAccessibilityMode('both');
+            } else if (visualImpairment) {
+                setAccessibilityMode('visual');
+            } else if (hearingImpairment) {
+                setAccessibilityMode('hearing');
+            }
+            
+            showNotification(`Profile saved successfully for ${name}! Welcome to EduAccess!`);
+            speakText(translations[currentLanguage].profileSaved + ` Welcome ${name}!`);
+            
+            setTimeout(() => {
+                showPage('dashboard');
+            }, 2500);
+        }
+
+        function updateFontSize(size) {
+            document.getElementById('font-size-display').textContent = size + 'px';
+            document.body.style.fontSize = size + 'px';
+        }
+
+        function updateContrast(value) {
+            document.getElementById('contrast-display').textContent = value + '%';
+            document.body.style.filter = `contrast(${value}%)`;
+        }
+
+        function startVoiceSearch() {
+            if ('webkitSpeechRecognition' in window) {
+                const recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = currentLanguage === 'hi' ? 'hi-IN' : currentLanguage === 'te' ? 'te-IN' : 'en-US';
+                
+                recognition.onstart = function() {
+                    showNotification('🎤 Listening for your search...');
+                };
+                
+                recognition.onresult = function(event) {
+                    const searchTerm = event.results[0][0].transcript;
+                    document.querySelector('input[placeholder="Search courses..."]').value = searchTerm;
+                    showNotification(`🔍 Searching for: ${searchTerm}`);
+                };
+                
+                recognition.onerror = function() {
+                    showNotification('❌ Voice search not available');
+                };
+                
+                recognition.start();
+            } else {
+                showNotification('❌ Voice search not supported in this browser');
+            }
+        }
+
+        function togglePlay() {
+            const video = document.getElementById('lesson-video');
+            if (video) {
+                if (video.paused) {
+                    video.play();
+                    isPlaying = true;
+                    showNotification('▶️ Video playing');
+                    updateSubtitles();
+                } else {
+                    video.pause();
+                    isPlaying = false;
+                    showNotification('⏸️ Video paused');
+                }
+            }
+        }
+
+        function updateSubtitles() {
+            const subtitles = [
+                "Welcome to Python programming. Let's start with variables and data types.",
+                "A variable is a container for storing data values in your program.",
+                "In Python, you create variables by simply assigning a value using the equals sign.",
+                "For example: name = 'John' creates a string variable, and age = 25 creates an integer variable.",
+                "Python automatically determines the data type based on the value you assign."
+            ];
+            
+            let index = 0;
+            const subtitleElement = document.getElementById('subtitles');
+            
+            const interval = setInterval(() => {
+                if (isPlaying && subtitlesEnabled && index < subtitles.length) {
+                    subtitleElement.textContent = subtitles[index];
+                    
+                    // Update sign language avatar
+                    const avatarElement = document.getElementById('sign-avatar');
+                    const gestures = ['👋', '✋', '👍', '☝️', '🤟'];
+                    avatarElement.textContent = gestures[index % gestures.length];
+                    
+                    index++;
+                } else {
+                    clearInterval(interval);
+                }
+            }, 4000);
+        }
+
+        function toggleSubtitles() {
+            subtitlesEnabled = !subtitlesEnabled;
+            const subtitleElement = document.getElementById('subtitles');
+            subtitleElement.style.display = subtitlesEnabled ? 'block' : 'none';
+            showNotification(subtitlesEnabled ? '📜 Subtitles enabled' : '📜 Subtitles disabled');
+        }
+
+        function skipBackward() {
+            const video = document.getElementById('lesson-video');
+            if (video) {
+                video.currentTime = Math.max(0, video.currentTime - 10);
+            }
+            showNotification('⏪ Skipped backward 10 seconds');
+        }
+
+        function skipForward() {
+            const video = document.getElementById('lesson-video');
+            if (video) {
+                video.currentTime = Math.min(video.duration, video.currentTime + 10);
+            }
+            showNotification('⏩ Skipped forward 10 seconds');
+        }
+
+        function seekVideo(value) {
+            const video = document.getElementById('lesson-video');
+            if (video) {
+                video.currentTime = (value / 100) * video.duration;
+            }
+        }
+
+        function adjustVolume() {
+            showNotification('🔊 Volume controls opened');
+        }
+
+        function toggleFullscreen() {
+            const video = document.getElementById('lesson-video');
+            if (video) {
+                if (video.requestFullscreen) {
+                    video.requestFullscreen();
+                }
+            }
+            showNotification('⛶ Fullscreen mode');
+        }
+
+        function generateTranscript() {
+            const transcriptContent = `
+                📜 LESSON TRANSCRIPT - Python Basics: Variables & Data Types
+                
+                [00:00] Welcome to Python programming! In this comprehensive lesson, we'll explore the fundamental concepts of variables and data types that form the building blocks of any Python program.
+                
+                [00:30] What are Variables?
+                A variable in Python is like a labeled container that stores data values. Think of it as a box with a name tag that holds different types of information.
+                
+                [01:00] Creating Variables in Python:
+                Unlike some programming languages, Python doesn't require you to declare variables explicitly. You simply assign a value:
+                • name = "Alice"  # Creates a string variable
+                • age = 25        # Creates an integer variable
+                • height = 5.6    # Creates a float variable
+                
+                [02:00] Python Data Types:
+                • Strings (str): Text data enclosed in quotes
+                • Integers (int): Whole numbers without decimal points
+                • Floats (float): Numbers with decimal points
+                • Booleans (bool): True or False values
+                
+                [03:00] Variable Naming Rules:
+                • Must start with a letter or underscore
+                • Can contain letters, numbers, and underscores
+                • Case-sensitive (age and Age are different)
+                • Cannot use Python keywords
+                
+                [04:00] Best Practices:
+                • Use descriptive names (student_name instead of sn)
+                • Follow snake_case convention
+                • Keep names concise but meaningful
+                
+                [05:00] Type Checking:
+                Use the type() function to check variable types:
+                print(type(name))    # <class 'str'>
+                print(type(age))     # <class 'int'>
+                
+                End of Transcript
+            `;
+            
+            document.getElementById('lesson-content').innerHTML = `
+                <h4 class="font-bold mb-4 text-blue-800 text-xl">📜 Generated Transcript:</h4>
+                <div class="bg-gray-50 p-6 rounded-xl text-sm whitespace-pre-line border-l-4 border-blue-500 max-h-64 overflow-y-auto">${transcriptContent}</div>
+            `;
+            
+            showNotification('📜 Transcript generated successfully using AI!');
+            speakText('Transcript has been generated using advanced speech recognition and is now available below the video.');
+        }
+
+        function summarizeLesson() {
+            const summary = `
+                🎯 LESSON SUMMARY: Python Variables & Data Types
+                
+                Key Learning Points:
+                
+                ✅ Variables are containers for storing data values
+                ✅ Python creates variables through simple assignment (no declaration needed)
+                ✅ Four main data types: strings, integers, floats, and booleans
+                ✅ Use descriptive variable names following snake_case convention
+                ✅ Check variable types using the type() function
+                
+                💡 Remember: Python automatically determines data types based on assigned values!
+                
+                📝 Practice Examples:
+                • student_name = "Sarah"     # String
+                • student_age = 20           # Integer  
+                • student_gpa = 3.85         # Float
+                • is_enrolled = True         # Boolean
+                
+                🎯 Next Steps: Practice creating variables with different data types and experiment with the type() function.
+            `;
+            
+            document.getElementById('lesson-content').innerHTML = `
+                <h4 class="font-bold mb-4 text-green-800 text-xl">📝 AI-Generated Summary:</h4>
+                <div class="bg-green-50 p-6 rounded-xl border-l-4 border-green-500">${summary}</div>
+            `;
+            
+            showNotification('📝 Lesson summarized successfully using AI!');
+            speakText('Lesson summary has been generated using advanced natural language processing and is now displayed.');
+        }
+
+        function toggleTTS() {
+            const content = document.getElementById('lesson-content').textContent;
+            speakText(content);
+            showNotification('🔊 Reading lesson content aloud...');
+        }
+
+        function downloadNotes() {
+            const notes = `
+EduAccess - Python Basics Lesson Notes
+=====================================
+
+Lesson: Variables & Data Types
+Date: ${new Date().toLocaleDateString()}
+
+Key Concepts:
+- Variables are containers for data
+- Python uses dynamic typing
+- Four main data types: str, int, float, bool
+- Variable naming conventions
+- Type checking with type() function
+
+Examples:
+name = "Alice"
+age = 25
+height = 5.6
+is_student = True
+
+Best Practices:
+- Use descriptive names
+- Follow snake_case
+- Avoid Python keywords
+            `;
+            
+            const blob = new Blob([notes], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'python_basics_notes.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showNotification('📥 Lesson notes downloaded successfully!');
+        }
+
+        function submitQuiz() {
+            const selectedAnswer = document.querySelector('input[name="answer"]:checked');
+            
+            if (!selectedAnswer) {
+                showNotification('⚠️ Please select an answer first');
+                speakText('Please select an answer first');
+                return;
+            }
+            
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('quiz-results').classList.remove('hidden');
+            
+            speakText('Excellent work! You got the answer right. In Python, you create variables by simply assigning a value using the equals sign, like x equals 5. This is the correct and most common way to create variables in Python.');
+            showNotification('🎉 Quiz completed! Excellent work!');
+        }
+
+        function startVoiceAnswer() {
+            if ('webkitSpeechRecognition' in window) {
+                const recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = currentLanguage === 'hi' ? 'hi-IN' : currentLanguage === 'te' ? 'te-IN' : 'en-US';
+                
+                recognition.onstart = function() {
+                    showNotification('🎤 Listening for your answer...');
+                };
+                
+                recognition.onresult = function(event) {
+                    const answer = event.results[0][0].transcript.toLowerCase();
+                    showNotification(`🗣️ You said: "${answer}"`);
+                    
+                    if (answer.includes('x = 5') || answer.includes('x equals 5') || answer.includes('equals')) {
+                        document.querySelector('input[value="b"]').checked = true;
+                        showNotification('✅ Answer selected based on your voice input!');
+                    }
+                };
+                
+                recognition.onerror = function() {
+                    showNotification('❌ Voice input not available');
+                };
+                
+                recognition.start();
+            } else {
+                showNotification('❌ Voice input not supported in this browser');
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addChatMessage(message, 'user');
+            input.value = '';
+            
+            setTimeout(() => {
+                const responses = {
+                    'variable': "Great question! In Python, variables are like containers that store data. You can think of them as labeled boxes where you keep different types of information. For example, 'name = \"Alice\"' creates a variable called 'name' that stores the text 'Alice'. 📦",
+                    'list': "Excellent question! Lists in Python are created using square brackets. For example: 'fruits = [\"apple\", \"banana\", \"orange\"]' creates a list of fruits. You can add items with append(), remove with remove(), and access items by their position. 📝",
+                    'data types': "Python has several built-in data types! The main ones are: strings (text like 'hello'), integers (whole numbers like 42), floats (decimal numbers like 3.14), and booleans (True/False). Python automatically determines the type based on the value you assign! 🔢",
+                    'function': "Functions in Python are reusable blocks of code that perform specific tasks. You define them with 'def function_name():' and call them by writing the function name followed by parentheses. They help organize your code and avoid repetition! 🔧"
+                };
+                
+                let response = "That's a great question! I'd be happy to help you understand Python concepts better. Could you be more specific about what you'd like to learn? I can explain variables, data types, functions, loops, and much more! 🤖✨";
+                
+                for (let key in responses) {
+                    if (message.toLowerCase().includes(key)) {
+                        response = responses[key];
+                        break;
+                    }
+                }
+                
+                addChatMessage(response, 'ai');
+                
+                if (currentAccessibilityMode === 'visual' || currentAccessibilityMode === 'both') {
+                    speakText(response.replace(/[📦📝🔢🔧🤖✨]/g, ''));
+                }
+            }, 1500);
+        }
+
+        function addChatMessage(message, sender) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'flex items-start gap-4 fade-in';
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="text-3xl">👤</div>
+                    <div class="bg-gray-100 p-6 rounded-2xl flex-1 max-w-3xl">
+                        <p class="text-lg leading-relaxed">${message}</p>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="text-3xl">🤖</div>
+                    <div class="bg-blue-100 p-6 rounded-2xl flex-1 max-w-3xl">
+                        <p class="text-lg leading-relaxed">${message}</p>
+                    </div>
+                    <button onclick="speakText('${message.replace(/'/g, '\\\'').replace(/[📦📝🔢🔧🤖✨]/g, '')}')" class="px-3 py-2 bg-gray-200 rounded-xl hover:bg-gray-300 transition-colors">🔊</button>
+                `;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function handleChatKeypress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function startVoiceInput() {
+            if ('webkitSpeechRecognition' in window) {
+                const recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = currentLanguage === 'hi' ? 'hi-IN' : currentLanguage === 'te' ? 'te-IN' : 'en-US';
+                
+                recognition.onstart = function() {
+                    showNotification('🎤 Listening for your question...');
+                };
+                
+                recognition.onresult = function(event) {
+                    const question = event.results[0][0].transcript;
+                    document.getElementById('chat-input').value = question;
+                    showNotification(`🗣️ You said: "${question}"`);
+                    sendMessage();
+                };
+                
+                recognition.onerror = function() {
+                    showNotification('❌ Voice input not available');
+                };
+                
+                recognition.start();
+            } else {
+                showNotification('❌ Voice input not supported in this browser');
+            }
+        }
+
+        function askPredefined(question) {
+            document.getElementById('chat-input').value = question;
+            sendMessage();
+        }
+
+        function showFeedback() {
+            document.getElementById('feedback-modal').classList.remove('hidden');
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedback-modal').classList.add('hidden');
+        }
+
+        function submitFeedback(rating) {
+            if (rating === 'submit') {
+                showNotification('🙏 Thank you for your feedback! We appreciate your input.');
+                speakText('Thank you for your feedback! We appreciate your input and will use it to improve EduAccess.');
+            } else {
+                showNotification(`You rated your experience: ${rating}`);
+            }
+            hideFeedback();
+        }
+
+        function showHelp() {
+            const helpText = "Welcome to EduAccess! Here are some tips: Use the accessibility settings panel to customize your experience. Click the voice buttons (🔊) to hear content read aloud. Use the microphone buttons (🎤) for voice input. The purple button (👋) activates sign language recognition for gesture navigation. The AI tutor chatbot is always available to help with questions! Keyboard shortcuts: Alt+V for voice control, Alt+S for sign language, Alt+H for help, Alt+R to read page. Sign language gestures: Open hand for home, peace sign for profile, thumbs up for courses, pointing for lessons, OK sign for quiz, fist to pause video, wave to forward, stop sign to go backward.";
+            showNotification("❓ Help: " + helpText);
+            speakText(helpText);
+        }
+
+        function toggleAccessibilityPanel() {
+            const panel = document.getElementById('accessibility-panel');
+            const toggle = document.getElementById('accessibility-toggle');
+            
+            if (panel.classList.contains('accessibility-panel-open')) {
+                panel.classList.remove('accessibility-panel-open');
+                toggle.innerHTML = '<span class="text-xl">♿</span>';
+                toggle.title = 'Open Accessibility Settings';
+            } else {
+                panel.classList.add('accessibility-panel-open');
+                toggle.innerHTML = '<span class="text-xl">✕</span>';
+                toggle.title = 'Close Accessibility Settings';
+                
+                // Announce panel opening for screen readers
+                if (currentAccessibilityMode === 'visual' || currentAccessibilityMode === 'both') {
+                    speakText('Accessibility settings panel opened. You can now select your preferred accessibility mode, change language, and activate voice control.');
+                }
+            }
+        }
+
+        function toggleVoiceControl() {
+            if (!voiceControlActive) {
+                startVoiceControl();
+            } else {
+                stopVoiceControl();
+            }
+        }
+
+        function startVoiceControl() {
+            if ('webkitSpeechRecognition' in window) {
+                voiceRecognition = new webkitSpeechRecognition();
+                voiceRecognition.continuous = true;
+                voiceRecognition.interimResults = false;
+                voiceRecognition.lang = currentLanguage === 'hi' ? 'hi-IN' : currentLanguage === 'te' ? 'te-IN' : 'en-US';
+                
+                voiceRecognition.onstart = function() {
+                    voiceControlActive = true;
+                    document.getElementById('voice-control-btn').innerHTML = '<span>🔴</span><span>Stop Voice Control</span>';
+                    document.getElementById('voice-control-btn').className = 'w-full px-4 py-3 bg-red-500 text-white rounded-lg text-sm hover:bg-red-600 transition-colors font-medium flex items-center justify-center gap-2';
+                    document.getElementById('voice-status').textContent = 'Listening...';
+                    document.getElementById('voice-status').className = 'text-xs text-center mt-2 text-red-600 voice-indicator';
+                    
+                    showNotification('🎤 Voice control activated! Say commands to navigate.');
+                    speakText(translations[currentLanguage].voiceControlOn);
+                };
+                
+                voiceRecognition.onresult = function(event) {
+                    const command = event.results[event.results.length - 1][0].transcript.toLowerCase().trim();
+                    processVoiceCommand(command);
+                };
+                
+                voiceRecognition.onerror = function(event) {
+                    console.log('Voice recognition error:', event.error);
+                    if (event.error === 'no-speech') {
+                        // Continue listening
+                        return;
+                    }
+                    showNotification('❌ Voice control error. Restarting...');
+                    setTimeout(startVoiceControl, 1000);
+                };
+                
+                voiceRecognition.onend = function() {
+                    if (voiceControlActive) {
+                        // Restart recognition if it was active
+                        setTimeout(() => {
+                            if (voiceControlActive) {
+                                voiceRecognition.start();
+                            }
+                        }, 100);
+                    }
+                };
+                
+                voiceRecognition.start();
+            } else {
+                showNotification('❌ Voice control not supported in this browser');
+            }
+        }
+
+        function stopVoiceControl() {
+            voiceControlActive = false;
+            if (voiceRecognition) {
+                voiceRecognition.stop();
+            }
+            
+            document.getElementById('voice-control-btn').innerHTML = '<span>🎤</span><span>Activate Voice Control</span>';
+            document.getElementById('voice-control-btn').className = 'w-full px-4 py-3 bg-red-100 rounded-lg text-sm hover:bg-red-200 transition-colors font-medium flex items-center justify-center gap-2';
+            document.getElementById('voice-status').textContent = 'Click to activate';
+            document.getElementById('voice-status').className = 'text-xs text-center mt-2 text-gray-600';
+            
+            showNotification('🔇 Voice control deactivated');
+            speakText(translations[currentLanguage].voiceControlOff);
+        }
+
+        function processVoiceCommand(command) {
+            showNotification(`🗣️ Command: "${command}"`);
+            
+            // Navigation commands
+            if (command.includes('home') || command.includes('होम') || command.includes('హోమ్')) {
+                showPage('home');
+                speakText('Navigating to home page');
+            }
+            else if (command.includes('profile') || command.includes('प्रोफाइल') || command.includes('ప్రొఫైల్')) {
+                showPage('profile');
+                speakText('Opening profile setup page');
+            }
+            else if (command.includes('course') || command.includes('dashboard') || command.includes('कोर्स') || command.includes('కోర్స్')) {
+                showPage('dashboard');
+                speakText('Opening course dashboard');
+            }
+            else if (command.includes('lesson') || command.includes('पाठ') || command.includes('పాఠం')) {
+                showPage('lesson');
+                speakText('Opening lesson player');
+            }
+            else if (command.includes('quiz') || command.includes('प्रश्नोत्तरी') || command.includes('క్విజ్')) {
+                showPage('quiz');
+                speakText('Opening quiz page');
+            }
+            else if (command.includes('chat') || command.includes('tutor') || command.includes('चैट') || command.includes('చాట్')) {
+                showPage('chatbot');
+                speakText('Opening AI tutor chatbot');
+            }
+            else if (command.includes('admin') || command.includes('एडमिन') || command.includes('అడ్మిన్')) {
+                showPage('admin');
+                speakText('Opening admin dashboard');
+            }
+            
+            // Accessibility mode commands
+            else if (command.includes('visual mode') || command.includes('दृष्टि मोड') || command.includes('దృష్టి మోడ్')) {
+                setAccessibilityMode('visual');
+            }
+            else if (command.includes('hearing mode') || command.includes('श्रवण मोड') || command.includes('వినికిడి మోడ్')) {
+                setAccessibilityMode('hearing');
+            }
+            else if (command.includes('both mode') || command.includes('दोनों मोड') || command.includes('రెండూ మోడ్')) {
+                setAccessibilityMode('both');
+            }
+            
+            // Reading commands
+            else if (command.includes('read this') || command.includes('read page') || command.includes('इसे पढ़ें') || command.includes('దీన్ని చదువు')) {
+                readCurrentPage();
+            }
+            
+            // Help commands
+            else if (command.includes('help') || command.includes('सहायता') || command.includes('సహాయం')) {
+                speakText(translations[currentLanguage].navigationHelp);
+                showNotification('🆘 Voice commands: "go to [page]", "read this", "[accessibility] mode", "help"');
+            }
+            
+            // Language commands
+            else if (command.includes('english')) {
+                changeLanguage('en');
+            }
+            else if (command.includes('hindi') || command.includes('हिंदी')) {
+                changeLanguage('hi');
+            }
+            else if (command.includes('telugu') || command.includes('తెలుగు')) {
+                changeLanguage('te');
+            }
+            
+            // Feedback commands
+            else if (command.includes('feedback') || command.includes('फीडबैक') || command.includes('ఫీడ్‌బ్యాక్')) {
+                showFeedback();
+                speakText('Opening feedback form');
+            }
+            
+            // Stop voice control
+            else if (command.includes('stop voice') || command.includes('आवाज बंद') || command.includes('వాయిస్ ఆపు')) {
+                stopVoiceControl();
+            }
+            
+            else {
+                speakText('Command not recognized. Say "help" for available commands.');
+                showNotification('❓ Command not recognized. Say "help" for available commands.');
+            }
+        }
+
+        function readCurrentPage() {
+            const currentPage = document.querySelector('.page:not(.hidden)');
+            if (currentPage) {
+                const headings = currentPage.querySelectorAll('h1, h2, h3');
+                const paragraphs = currentPage.querySelectorAll('p');
+                
+                let textToRead = '';
+                
+                headings.forEach(heading => {
+                    textToRead += heading.textContent + '. ';
+                });
+                
+                paragraphs.forEach((p, index) => {
+                    if (index < 3) { // Read first 3 paragraphs to avoid too long speech
+                        textToRead += p.textContent + '. ';
+                    }
+                });
+                
+                if (textToRead) {
+                    speakText(textToRead);
+                    showNotification('🔊 Reading current page content...');
+                } else {
+                    speakText('No readable content found on this page.');
+                }
+            }
+        }
+
+        // Sign Language Recognition Functions
+        function toggleSignLanguageCamera() {
+            const camera = document.getElementById('sign-language-camera');
+            const toggle = document.getElementById('sign-language-toggle');
+            
+            if (!signLanguageActive) {
+                startSignLanguageRecognition();
+            } else {
+                stopSignLanguageRecognition();
+            }
+        }
+
+        async function startSignLanguageRecognition() {
+            try {
+                const camera = document.getElementById('sign-language-camera');
+                const cameraFeed = document.getElementById('camera-feed');
+                const gestureStatus = document.getElementById('gesture-status');
+                const toggle = document.getElementById('sign-language-toggle');
+                
+                // Request camera access
+                cameraStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: 320, height: 240 } 
+                });
+                
+                cameraFeed.srcObject = cameraStream;
+                camera.classList.remove('-translate-x-full');
+                toggle.innerHTML = '<span class="text-xl">🔴</span>';
+                toggle.title = 'Stop Sign Language Recognition';
+                
+                signLanguageActive = true;
+                gestureStatus.textContent = 'Camera active - Show gestures';
+                gestureStatus.className = 'text-xs text-center mt-2 text-green-600 font-medium voice-indicator';
+                
+                showNotification('👋 Sign language recognition started! Show hand gestures to navigate.');
+                speakText('Sign language recognition activated. Show hand gestures to navigate between pages and control video playback.');
+                
+                // Start gesture detection simulation
+                startGestureDetection();
+                
+            } catch (error) {
+                console.error('Camera access denied:', error);
+                showNotification('❌ Camera access required for sign language recognition');
+                speakText('Camera access is required for sign language recognition. Please allow camera permissions.');
+            }
+        }
+
+        function stopSignLanguageRecognition() {
+            const camera = document.getElementById('sign-language-camera');
+            const gestureStatus = document.getElementById('gesture-status');
+            const toggle = document.getElementById('sign-language-toggle');
+            
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            
+            if (gestureDetectionInterval) {
+                clearInterval(gestureDetectionInterval);
+                gestureDetectionInterval = null;
+            }
+            
+            camera.classList.add('-translate-x-full');
+            toggle.innerHTML = '<span class="text-xl">👋</span>';
+            toggle.title = 'Start Sign Language Recognition';
+            
+            signLanguageActive = false;
+            gestureStatus.textContent = 'Ready to detect gestures';
+            gestureStatus.className = 'text-xs text-center mt-2 text-blue-600 font-medium';
+            
+            document.getElementById('detected-gesture').textContent = '';
+            
+            showNotification('👋 Sign language recognition stopped');
+            speakText('Sign language recognition deactivated');
+        }
+
+        function startGestureDetection() {
+            const gestures = [
+                { name: 'Open Hand', action: 'home', description: 'Navigate to Home' },
+                { name: 'Peace Sign', action: 'profile', description: 'Open Profile' },
+                { name: 'Thumbs Up', action: 'dashboard', description: 'Open Courses' },
+                { name: 'Pointing', action: 'lesson', description: 'Start Lesson' },
+                { name: 'OK Sign', action: 'quiz', description: 'Take Quiz' },
+                { name: 'Fist', action: 'pause', description: 'Pause/Play Video' },
+                { name: 'Wave', action: 'forward', description: 'Forward Video' },
+                { name: 'Stop Sign', action: 'backward', description: 'Backward Video' }
+            ];
+            
+            let gestureIndex = 0;
+            
+            gestureDetectionInterval = setInterval(() => {
+                if (!signLanguageActive) return;
+                
+                // Simulate gesture detection (in real implementation, this would use ML/AI)
+                const randomDetection = Math.random();
+                
+                if (randomDetection > 0.85) { // 15% chance of detecting a gesture
+                    const detectedGesture = gestures[gestureIndex % gestures.length];
+                    processGesture(detectedGesture);
+                    gestureIndex++;
+                }
+            }, 2000);
+        }
+
+        function processGesture(gesture) {
+            const detectedElement = document.getElementById('detected-gesture');
+            detectedElement.textContent = `${gesture.name} - ${gesture.description}`;
+            
+            showNotification(`👋 Gesture detected: ${gesture.name}`);
+            speakText(`Gesture detected: ${gesture.description}`);
+            
+            // Execute gesture action
+            setTimeout(() => {
+                switch(gesture.action) {
+                    case 'home':
+                        showPage('home');
+                        break;
+                    case 'profile':
+                        showPage('profile');
+                        break;
+                    case 'dashboard':
+                        showPage('dashboard');
+                        break;
+                    case 'lesson':
+                        showPage('lesson');
+                        break;
+                    case 'quiz':
+                        showPage('quiz');
+                        break;
+                    case 'pause':
+                        togglePlay();
+                        break;
+                    case 'forward':
+                        skipForward();
+                        break;
+                    case 'backward':
+                        skipBackward();
+                        break;
+                }
+                
+                // Clear gesture display after action
+                setTimeout(() => {
+                    detectedElement.textContent = '';
+                }, 3000);
+            }, 1000);
+        }
+
+        // Voice Input for Form Fields
+        function startVoiceInputForField(fieldId) {
+            currentVoiceInputField = fieldId;
+            const modal = document.getElementById('voice-input-modal');
+            const status = document.getElementById('voice-input-status');
+            const result = document.getElementById('voice-input-result');
+            
+            modal.classList.remove('hidden');
+            status.textContent = `Listening for ${fieldId}...`;
+            result.textContent = '';
+            
+            if ('webkitSpeechRecognition' in window) {
+                voiceInputRecognition = new webkitSpeechRecognition();
+                voiceInputRecognition.continuous = false;
+                voiceInputRecognition.interimResults = true;
+                voiceInputRecognition.lang = currentLanguage === 'hi' ? 'hi-IN' : currentLanguage === 'te' ? 'te-IN' : 'en-US';
+                
+                voiceInputRecognition.onstart = function() {
+                    status.textContent = `Speaking your ${fieldId}...`;
+                    speakText(`Please speak your ${fieldId}`);
+                };
+                
+                voiceInputRecognition.onresult = function(event) {
+                    let transcript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                    result.textContent = transcript;
+                };
+                
+                voiceInputRecognition.onend = function() {
+                    status.textContent = 'Voice input complete. Confirm or cancel.';
+                };
+                
+                voiceInputRecognition.onerror = function(event) {
+                    status.textContent = 'Voice input error. Please try again.';
+                    showNotification('❌ Voice input error');
+                };
+                
+                voiceInputRecognition.start();
+            } else {
+                status.textContent = 'Voice input not supported in this browser';
+                showNotification('❌ Voice input not supported');
+            }
+        }
+
+        function confirmVoiceInput() {
+            const result = document.getElementById('voice-input-result').textContent;
+            const field = document.getElementById(currentVoiceInputField);
+            
+            if (result && field) {
+                field.value = result;
+                showNotification(`✅ ${currentVoiceInputField} entered via voice: ${result}`);
+                speakText(`${currentVoiceInputField} entered successfully`);
+            }
+            
+            cancelVoiceInput();
+        }
+
+        function cancelVoiceInput() {
+            const modal = document.getElementById('voice-input-modal');
+            modal.classList.add('hidden');
+            
+            if (voiceInputRecognition) {
+                voiceInputRecognition.stop();
+                voiceInputRecognition = null;
+            }
+            
+            currentVoiceInputField = null;
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                speakText(translations[currentLanguage].welcome);
+                showNotification("🎉 Welcome to EduAccess! Use the accessibility mode selector to customize your experience.");
+            }, 1500);
+            
+            // Auto-play animations for charts
+            setTimeout(() => {
+                const progressBars = document.querySelectorAll('[style*="width:"]');
+                progressBars.forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.width = width;
+                    }, 500);
+                });
+            }, 2000);
+            
+            // Add keyboard shortcuts for accessibility
+            document.addEventListener('keydown', function(event) {
+                // Alt + A for accessibility panel
+                if (event.altKey && event.key === 'a') {
+                    event.preventDefault();
+                    toggleAccessibilityPanel();
+                }
+                
+                // Alt + V for voice control
+                if (event.altKey && event.key === 'v') {
+                    event.preventDefault();
+                    toggleVoiceControl();
+                }
+                
+                // Alt + H for help
+                if (event.altKey && event.key === 'h') {
+                    event.preventDefault();
+                    showHelp();
+                }
+                
+                // Alt + R for read page
+                if (event.altKey && event.key === 'r') {
+                    event.preventDefault();
+                    readCurrentPage();
+                }
+                
+                // Alt + S for sign language
+                if (event.altKey && event.key === 's') {
+                    event.preventDefault();
+                    toggleSignLanguageCamera();
+                }
+                
+                // Escape to close modals and panels
+                if (event.key === 'Escape') {
+                    const panel = document.getElementById('accessibility-panel');
+                    const voiceModal = document.getElementById('voice-input-modal');
+                    
+                    if (panel.classList.contains('accessibility-panel-open')) {
+                        event.preventDefault();
+                        toggleAccessibilityPanel();
+                    } else if (!voiceModal.classList.contains('hidden')) {
+                        event.preventDefault();
+                        cancelVoiceInput();
+                    }
+                }
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'994b2f2112964728',t:'MTc2MTQ5NDYxMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
